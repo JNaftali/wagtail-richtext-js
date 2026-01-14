@@ -28,7 +28,7 @@ function RenderBlockComponent({
 	block: RawDraftContentBlock;
 	config: RTConfig;
 	entityMap: { [key: string]: RawDraftEntity };
-	decorators: Array<Decorator>;
+	decorators: Array<CompositeDecorator>;
 }>) {
 	const blockConfig =
 		config.blockComponents[block.type] ?? config.defaultBlockComponent;
@@ -85,7 +85,7 @@ function DecoratedText({
 }: {
 	text: string;
 	block: RawDraftContentBlock;
-	decorators: Array<Decorator>;
+	decorators: Array<CompositeDecorator>;
 }) {
 	const occupied: number[] = [];
 	const decorations: Array<Decoration> = [];
@@ -129,7 +129,7 @@ function renderStyledText(
 	offset: number,
 	ranges: Array<ConfiguredInlineStyleRange | ConfiguredEntityRange>,
 	block: RawDraftContentBlock,
-	decorators: Array<Decorator>,
+	decorators: Array<CompositeDecorator>,
 ) {
 	ranges = ranges.toSorted((a, b) => {
 		if (a.offset !== b.offset) return a.offset - b.offset;
@@ -254,7 +254,7 @@ function BlockGroup({
 	blocks: RawDraftContentBlock[];
 	config: RTConfig;
 	entityMap: { [key: string]: RawDraftEntity };
-	decorators: Array<Decorator>;
+	decorators: Array<CompositeDecorator>;
 }) {
 	blocks = [...blocks];
 	const groupDepth = blocks[0].depth;
@@ -326,7 +326,7 @@ type EntityComponent = (
 	props: React.PropsWithChildren<{ data: any }>,
 ) => React.ReactNode;
 
-interface Decorator {
+export interface CompositeDecorator {
 	strategy: string | RegExp;
 	Component: (
 		props: React.PropsWithChildren<{
@@ -339,7 +339,7 @@ interface Decoration {
 	begin: number;
 	end: number;
 	match: RegExpMatchArray;
-	decorator: Decorator;
+	decorator: CompositeDecorator;
 }
 
 export type RTConfig = {
@@ -350,8 +350,15 @@ export type RTConfig = {
 	entityComponents: {
 		[type: string]: EntityComponent;
 	};
-	decorators: Array<Decorator>;
+	decorators: Array<CompositeDecorator>;
 };
+
+export const defaultDecorators: RTConfig["decorators"] = [
+	{
+		strategy: "\n",
+		Component: () => <br />,
+	},
+];
 
 export const defaultConfig: RTConfig = {
 	blockComponents: {
@@ -413,10 +420,5 @@ export const defaultConfig: RTConfig = {
 		),
 		HORIZONTAL_RULE: () => <hr />,
 	},
-	decorators: [
-		{
-			strategy: "\n",
-			Component: () => <br />,
-		},
-	],
+	decorators: defaultDecorators,
 };
